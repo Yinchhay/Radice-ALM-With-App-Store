@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import ImageWithFallback from "@/components/ImageWithFallback";
 import Overlay from "@/components/Overlay";
 import { IconX, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { normalizeImageSrc } from "@/lib/image";
 
 type AppScreenshot = {
     id: number;
@@ -37,7 +38,6 @@ export default function AppScreenshotsCarousel({
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [showFullscreen, currentImage]);
 
-
     useEffect(() => {
         let startX: number | null = null;
         let endX: number | null = null;
@@ -56,7 +56,9 @@ export default function AppScreenshotsCarousel({
             startX = null;
             endX = null;
         };
-        const node = showFullscreen ? fullscreenRef.current : carouselRef.current;
+        const node = showFullscreen
+            ? fullscreenRef.current
+            : carouselRef.current;
         if (node) {
             node.addEventListener("touchstart", handleTouchStart);
             node.addEventListener("touchmove", handleTouchMove);
@@ -71,13 +73,11 @@ export default function AppScreenshotsCarousel({
         };
     }, [showFullscreen, currentImage]);
 
-
     useEffect(() => {
         if (showFullscreen && fullscreenRef.current) {
             fullscreenRef.current.focus();
         }
     }, [showFullscreen]);
-
 
     useEffect(() => {
         setFade(true);
@@ -90,7 +90,11 @@ export default function AppScreenshotsCarousel({
         return (
             <div className="mb-8">
                 <div className="bg-gray-100 w-full h-64 rounded-lg flex items-center justify-center text-gray-500">
-                    <img src={PLACEHOLDER} alt="No screenshots available" className="w-32 h-32 object-contain opacity-60" />
+                    <img
+                        src={PLACEHOLDER}
+                        alt="No screenshots available"
+                        className="w-32 h-32 object-contain opacity-60"
+                    />
                     No screenshots available
                 </div>
             </div>
@@ -102,7 +106,9 @@ export default function AppScreenshotsCarousel({
     };
 
     const prevImage = () => {
-        setCurrentImage((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+        setCurrentImage(
+            (prev) => (prev - 1 + screenshots.length) % screenshots.length,
+        );
     };
 
     const openFullscreen = (index: number) => {
@@ -113,17 +119,26 @@ export default function AppScreenshotsCarousel({
     const closeFullscreen = () => {
         setShowFullscreen(false);
     };
+    const currentImageSrc = normalizeImageSrc(
+        screenshots[currentImage]?.imageUrl,
+        PLACEHOLDER,
+    );
 
     const arrowBtnBase =
         "absolute top-1/2 -translate-y-1/2 hover:bg-black/10 text-white p-2 md:p-3 transition-all duration-200 focus:outline-none focus:scale-110 hover:scale-110 z-10 bg-transparent";
 
     return (
         <>
-            <div className="mb-8" ref={carouselRef} tabIndex={0} aria-label="App screenshots carousel">
+            <div
+                className="mb-8"
+                ref={carouselRef}
+                tabIndex={0}
+                aria-label="App screenshots carousel"
+            >
                 <div className="mb-4">
                     <div className="relative aspect-[16/9] bg-gray-100 rounded-lg overflow-hidden transition-all duration-300 flex items-center justify-center">
                         <ImageWithFallback
-                            src={screenshots[currentImage]?.imageUrl || PLACEHOLDER}
+                            src={currentImageSrc}
                             alt={`${appName} screenshot ${currentImage + 1}`}
                             width="0"
                             height="0"
@@ -132,7 +147,7 @@ export default function AppScreenshotsCarousel({
                             onClick={() => openFullscreen(currentImage)}
                             tabIndex={0}
                             aria-label={`Screenshot ${currentImage + 1}`}
-                            onKeyDown={e => {
+                            onKeyDown={(e) => {
                                 if (e.key === "ArrowLeft") prevImage();
                                 if (e.key === "ArrowRight") nextImage();
                             }}
@@ -175,7 +190,10 @@ export default function AppScreenshotsCarousel({
                                     }`}
                                 >
                                     <ImageWithFallback
-                                        src={screenshot.imageUrl || PLACEHOLDER}
+                                        src={normalizeImageSrc(
+                                            screenshot.imageUrl,
+                                            PLACEHOLDER,
+                                        )}
                                         alt={`${appName} screenshot ${index + 1}`}
                                         width="0"
                                         height="0"
@@ -189,7 +207,13 @@ export default function AppScreenshotsCarousel({
                 </div>
             </div>
             {showFullscreen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" ref={fullscreenRef} tabIndex={-1} aria-modal="true" role="dialog">
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+                    ref={fullscreenRef}
+                    tabIndex={-1}
+                    aria-modal="true"
+                    role="dialog"
+                >
                     <Overlay onClose={closeFullscreen}>
                         <div className="w-full h-full flex items-center justify-center p-4">
                             <div className="relative max-w-4xl max-h-full">
@@ -202,16 +226,22 @@ export default function AppScreenshotsCarousel({
                                 </button>
                                 <div className="relative flex items-center justify-center">
                                     <img
-                                        src={screenshots[currentImage]?.imageUrl || PLACEHOLDER}
+                                        src={currentImageSrc}
                                         alt={`${appName} screenshot ${currentImage + 1}`}
                                         className="max-w-full max-h-[80vh] object-contain transition-transform duration-300"
                                         tabIndex={0}
                                         aria-label={`Screenshot ${currentImage + 1}`}
-                                        onKeyDown={e => {
-                                            if (e.key === "ArrowLeft") prevImage();
-                                            if (e.key === "ArrowRight") nextImage();
+                                        onKeyDown={(e) => {
+                                            if (e.key === "ArrowLeft")
+                                                prevImage();
+                                            if (e.key === "ArrowRight")
+                                                nextImage();
                                         }}
-                                        onError={e => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER; }}
+                                        onError={(e) => {
+                                            (
+                                                e.currentTarget as HTMLImageElement
+                                            ).src = PLACEHOLDER;
+                                        }}
                                     />
                                     {screenshots.length > 1 && (
                                         <>
@@ -244,4 +274,4 @@ export default function AppScreenshotsCarousel({
             )}
         </>
     );
-} 
+}

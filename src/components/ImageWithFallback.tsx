@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Image, { ImageProps } from "next/image";
+import { normalizeImageSrc, shouldBypassNextImageOptimizer } from "@/lib/image";
 
 interface ImageWithFallbackProps extends ImageProps {
     src: string;
@@ -11,20 +12,25 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = (props) => {
     const {
         src,
         fallbackSrc = "/placeholders/placeholder.png",
+        unoptimized,
         ...rest
     } = props;
-    const [imgSrc, setImgSrc] = useState<string>(src);
+    const normalizedFallbackSrc = normalizeImageSrc(fallbackSrc);
+    const [imgSrc, setImgSrc] = useState<string>(
+        normalizeImageSrc(src, normalizedFallbackSrc),
+    );
 
     useEffect(() => {
-        setImgSrc(src);
-    }, [src]);
+        setImgSrc(normalizeImageSrc(src, normalizedFallbackSrc));
+    }, [normalizedFallbackSrc, src]);
 
     return (
         <Image
             {...rest}
             src={imgSrc}
+            unoptimized={unoptimized ?? shouldBypassNextImageOptimizer(imgSrc)}
             onError={() => {
-                setImgSrc(fallbackSrc);
+                setImgSrc(normalizedFallbackSrc);
             }}
         />
     );

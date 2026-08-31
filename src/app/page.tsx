@@ -41,12 +41,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
     const result = await fetchPublicProjectsAndCategories();
-
-    if (!result.success) {
-        return;
-    }
-
-    const categoriesAndProjects = result.data.categories;
+    const categoriesAndProjects = result.success ? result.data.categories : [];
     //console.log(categoriesAndProjects);
     return (
         <div>
@@ -115,24 +110,36 @@ export default async function Home() {
                     <Eye />
                 </div>
             </div>
-            <div className="relative bg-black pt-4 pb-8" id="r&d">
+            {categoriesAndProjects.length > 0 && (
+                <>
+                    <div className="relative bg-black pt-4 pb-8" id="r&d">
+                        <div
+                            className="absolute top-[-48px] bg-black w-12 h-12"
+                            style={{
+                                clipPath: "polygon(0 0, 0% 100%, 100% 100%)",
+                            }}
+                        ></div>
+                        <Carousel categories={categoriesAndProjects} />
+                    </div>
+                    {categoriesAndProjects.map((category, i) => {
+                        return (
+                            <CategorySection
+                                variant={i % 2 === 0 ? "light" : "dark"}
+                                category={category}
+                                key={`category-section-${i}`}
+                            />
+                        );
+                    })}
+                </>
+            )}
+            {!result.success && (
                 <div
-                    className="absolute top-[-48px] bg-black w-12 h-12"
-                    style={{
-                        clipPath: "polygon(0 0, 0% 100%, 100% 100%)",
-                    }}
-                ></div>
-                <Carousel categories={categoriesAndProjects} />
-            </div>
-            {categoriesAndProjects.map((category, i) => {
-                return (
-                    <CategorySection
-                        variant={i % 2 === 0 ? "light" : "dark"}
-                        category={category}
-                        key={`category-section-${i}`}
-                    />
-                );
-            })}
+                    className="container mx-auto px-4 py-16 text-center text-sm text-gray-500"
+                    id="r&d"
+                >
+                    Projects are temporarily unavailable.
+                </div>
+            )}
             {categoriesAndProjects.length > 0 && (
                 <ProjectPipeline category={categoriesAndProjects} />
             )}

@@ -22,7 +22,8 @@ export async function getProtocol(): Promise<string> {
 
 export async function getBaseUrl(): Promise<string> {
     const protocol = await getProtocol();
-    return `${protocol}://${headers().get("x-forwarded-host")}` || "";
+    const host = headers().get("x-forwarded-host") ?? headers().get("host");
+    return host ? `${protocol}://${host}` : "";
 }
 
 export async function getFullUrl(): Promise<string> {
